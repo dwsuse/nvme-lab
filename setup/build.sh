@@ -2,7 +2,7 @@
 #
 # Clone (or update) and build the upstream trees of setup/repos.txt:
 #
-#     setup/build.sh nvme-cli ktls-utils mdadm nvmf-failover blktests
+#     setup/build.sh nvme-cli ktls-utils mdadm nvmf-failover blktests nvmetcli
 #
 # nvme-cli first: ktls-utils and mdadm take their versions from it.
 #
@@ -84,6 +84,16 @@ build_nvmf_failover() {
     ln -sf /root/venvs/nvmf-failover/bin/nvmf-failover /usr/local/bin/nvmf-failover
 }
 
+# nvmetcli for test suites that set up a local nvmet target with it
+# (libblockdev's nvme_test); configshell-fb comes from the distribution.
+build_nvmetcli() {
+    local d=${src}/nvmetcli
+    clone https://github.com/linux-nvme/nvmetcli.git "${d}" master
+    python3 -m venv --system-site-packages /root/venvs/nvmetcli
+    /root/venvs/nvmetcli/bin/pip install -q "${d}"
+    ln -sf /root/venvs/nvmetcli/bin/nvmetcli /usr/local/sbin/nvmetcli
+}
+
 build_blktests() {
     local d=${src}/blktests
     clone https://github.com/linux-blktests/blktests.git "${d}" master
@@ -96,7 +106,7 @@ NVMET_TRTYPES="tcp"
 EOF
 }
 
-[[ $# -gt 0 ]] || { echo "usage: $0 nvme-cli|ktls-utils|mdadm|nvmf-failover|blktests..." >&2; exit 2; }
+[[ $# -gt 0 ]] || { echo "usage: $0 nvme-cli|ktls-utils|mdadm|nvmf-failover|blktests|nvmetcli..." >&2; exit 2; }
 mkdir -p "${src}"
 for t in "$@"; do
     echo "--- ${t}"

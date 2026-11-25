@@ -74,8 +74,8 @@ nvme)
     install -m 0644 "${here}/common/nvme.hostid" /etc/nvme/hostid
     printf '%s\n' nvme-tcp > /etc/modules-load.d/nvme-lab.conf
 
-    step "nvmf-failover, blktests"
-    "${here}/setup/build.sh" nvmf-failover blktests
+    step "nvmf-failover, blktests, nvmetcli"
+    "${here}/setup/build.sh" nvmf-failover blktests nvmetcli
     ;;
 nvmet)
     step "nvmet-target, modules"
