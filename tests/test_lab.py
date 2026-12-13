@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -298,6 +299,16 @@ class BootTest(unittest.TestCase):
         for text in ('', 'TRADDR=192.0.2.30\nTRSVCID=4421\n'):
             with self.assertRaisesRegex(ConfigError, 'lab boot setup'):
                 boot.parse_env(text)
+
+    def test_read_env_ssh_failure(self):
+        # a dropped connection is not a missing target
+        done = subprocess.CompletedProcess(
+            [], 255, stdout='', stderr='ssh: connect to host nvme.lan '
+            'port 22: Connection timed out\n')
+        with unittest.mock.patch.object(boot.remote, 'run',
+                                        return_value=done):
+            with self.assertRaisesRegex(ConfigError, 'Connection timed out'):
+                boot.read_env(None, 'nvme')
 
     def test_nbft_table_extra(self):
         t = NbftTest.decode(boot.nbft_table(

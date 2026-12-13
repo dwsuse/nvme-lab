@@ -509,6 +509,9 @@ def read_env(cfg, host, slot=Slot()):
     """parse_env() of SLOT's target.env on HOST."""
     out = remote.run(cfg, host, ['cat', f'{slot.dir}/target.env'],
                      capture_output=True, encoding='utf-8')
+    if out.returncode == 255:
+        raise ConfigError(f'reading {slot.dir}/target.env on {host}: '
+                          f'{out.stderr.strip() or "ssh failed"}')
     return parse_env(out.stdout)
 
 
