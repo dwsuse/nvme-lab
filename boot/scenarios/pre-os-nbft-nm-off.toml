@@ -1,0 +1,24 @@
+# The pre-OS model's NBFT boot with NetworkManager in the initrd and
+# rd.nvmf.nm=0: the administrator turns off the NetworkManager default, so
+# dracut renames the HFI's interface to nbft0 and writes its ip= as without
+# the pre-OS model. nvme connects through nbft0 and records it for the OS
+# environment.
+#
+# With a NetworkManager that loads libnvme 3 ('lab boot test --nm'),
+# dracut would otherwise leave the NBFT to nm-initrd-generator
+# (pre-os-nbft-nm); with Tumbleweed's 1.58.1 it renames anyway.
+name = "pre-OS NBFT boot with NetworkManager and rd.nvmf.nm=0, renamed"
+tags = ["pre-os", "nbft", "nvme-cli-3", "nm"]
+
+[boot]
+nbft = true
+nic = "tap"
+network = "nm"
+append = ["rd.nvmf.nm=0"]
+
+[expect]
+result = "pass"
+controllers = ["root"]
+owners = { root = "pre-os" }
+host_iface = { root = "nbft0" }
+iface_names = { nbft0 = "nbft0" }
